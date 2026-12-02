@@ -1,0 +1,15 @@
+{
+  "source": "Colab Block 10 output (test split, 40 clips, 5 classes)",
+  "classes": ["clock_alarm", "keyboard_typing", "toilet_flush", "vacuum_cleaner", "washing_machine"],
+  "summary": {
+    "hybrid":  {"val_acc": [0.975, 0.0], "test_acc": [0.983, 0.012], "val_align": [0.0503, 0.0013], "test_align": [0.0152, 0.0058]},
+    "lowrank": {"val_acc": [0.975, 0.0], "test_acc": [1.000, 0.000], "val_align": [0.0476, 0.0016], "test_align": [0.0408, 0.0006]},
+    "cascade_test_acc": 1.000, "clap_test_acc": 0.950,
+    "selected": {"name": "lowrank seed 1", "test_acc": 1.000, "test_align": 0.0404}
+  },
+  "confusion_test": {
+    "Bridge (ours)\nlow-rank seed 1": [[8,0,0,0,0],[0,8,0,0,0],[0,0,8,0,0],[0,0,0,8,0],[0,0,0,0,8]],
+    "Hybrid bridge\nseed 0": [[8,0,0,0,0],[0,8,0,0,0],[0,0,8,0,0],[0,0,0,7,1],[0,0,0,0,8]],
+    "CLAP zero-shot": [[8,0,0,0,0],[0,8,0,0,0],[0,0,8,0,0],[0,0,0,8,0],[0,0,0,2,6]]
+  }
+}

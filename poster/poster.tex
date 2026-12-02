@@ -1,0 +1,242 @@
+% IE643 Course Project Poster -- Sound-Guided Object Insertion into Scene Images
+% A1 portrait, pdfLaTeX. Every image is a dashed placeholder box (\imgbox).
+% To insert a real image, replace  \imgbox{W}{H}{...}  with
+%   \includegraphics[width=W,height=H,keepaspectratio]{assets/<file>.png}
+\documentclass{article}
+\usepackage[paperwidth=594mm,paperheight=841mm,margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}            % Palatino, as in the IE643 template
+\usepackage[fontsize=16pt]{scrextend}
+\usepackage{graphicx,xcolor,tikz,booktabs,array,enumitem,caption,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{iitgreen}{RGB}{0,128,0}
+\definecolor{iitnavy}{RGB}{0,0,128}
+\definecolor{iitblue}{RGB}{30,50,150}
+\definecolor{phgray}{RGB}{120,120,120}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\captionsetup{font=small,labelfont=bf,textfont={color=iitblue},skip=6pt,justification=centering}
+\setlist[itemize]{leftmargin=1.2em,itemsep=3pt,topsep=3pt,label=\textbullet}
+
+% ---------- helpers ----------
+\newcommand{\sect}[1]{\par\vspace{6pt}{\fontsize{32}{38}\selectfont\bfseries #1}\par\vspace{4pt}}
+% dashed placeholder: \imgbox{width}{height}{what goes here}
+\newlength{\phw}\newlength{\phh}
+\newcommand{\imgbox}[3]{%
+  \setlength{\phw}{#1}\addtolength{\phw}{-2pt}\setlength{\phh}{#2}%
+  \tikz{\draw[dashed,line width=1.2pt,phgray,rounded corners=4pt] (0,0) rectangle (\phw,\phh);
+        \node[text width=0.85\phw,align=center,font=\small\itshape,text=phgray] at (0.5\phw,0.5\phh) {#3};}}
+\newcommand{\fig}[4]{% width, height, placeholder text, caption
+  \begin{center}\imgbox{#1}{#2}{#3}\captionof{figure}{#4}\end{center}}
+
+\begin{document}
+% ---------- blue page border ----------
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[iitblue,line width=6pt] ([xshift=10mm,yshift=-100mm]current page.north west)
+        rectangle ([xshift=-10mm,yshift=10mm]current page.south east);
+\end{tikzpicture}%
+% ================= HEADER =================
+\begin{minipage}[c]{0.14\textwidth}\centering
+  \imgbox{70mm}{70mm}{IITB logo\\(assets/iitb\_logo.png)}
+\end{minipage}%
+\begin{minipage}[c]{0.72\textwidth}\centering
+  {\fontsize{44}{52}\selectfont\bfseries\color{iitgreen} IE643 Course Project\par}
+  \vspace{6pt}
+  {\fontsize{44}{52}\selectfont\bfseries\color{iitnavy} Sound-Guided Object Insertion into Scene Images\par}
+  \vspace{10pt}
+  {\fontsize{26}{32}\selectfont\bfseries\color{iitnavy} Team [Team Name]\par}
+  \vspace{8pt}
+  {\fontsize{26}{32}\selectfont\bfseries [Member 1]\textsuperscript{1} ([Roll No.]), [Member 2]\textsuperscript{2} ([Roll No.])\par}
+  \vspace{6pt}
+  {\normalsize [roll1]@iitb.ac.in\textsuperscript{1}, [roll2]@iitb.ac.in\textsuperscript{2}\par}
+\end{minipage}%
+\begin{minipage}[c]{0.14\textwidth}\centering
+  \imgbox{55mm}{45mm}{IE643 logo\\(assets/ie643\_logo.png)}\\[2pt]
+  {\fontfamily{ptm}\selectfont\bfseries\fontsize{24}{28}\selectfont IE 643\\[2pt]
+   \fontsize{16}{19}\selectfont Deep Learning-\\Theory and Practice}
+\end{minipage}
+
+\vspace{14mm}
+% ================= TWO COLUMNS =================
+\begin{minipage}[t]{0.485\textwidth}
+% ---------------- LEFT COLUMN ----------------
+\sect{Abstract}
+We let a \textbf{sound} decide which object is added to a photo. Given a room image and a short
+audio clip, such as an alarm ringing, our system inserts the matching object (an alarm clock) at a
+natural place, with no typed prompt. A small trained \textbf{bridge} turns what a frozen audio
+model hears into the ``language'' a frozen image editor understands. Our novelty work grows the
+system from a 3-class pilot to \textbf{5 household sounds} and tests four ideas to make the bridge
+stronger. The chosen bridge gets \textbf{all 40 unseen test clips right} and produces signals much
+closer to the real text prompt than the pilot did.
+
+\sect{Introduction}
+\begin{minipage}[c]{0.58\linewidth}
+\begin{itemize}
+  \item \textbf{Relevance:} sound-driven editing for AR/VR, accessibility and smart-home
+        storytelling, where an event is heard but never typed.
+  \item \textbf{Difficulty:} no paired audio--image--edit data; real recordings are noisy;
+        some household sounds (vacuum vs.\ washing machine) are very alike; only 40 clips per class.
+  \item \textbf{Why deep learning:} pretrained audio and image models already ``know'' sounds and
+        objects; a light learned bridge connects them without retraining either.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\linewidth}
+  \fig{\linewidth}{80mm}{Figure 1 -- scene + sound $\rightarrow$ edited scene\\(figure1\_intro.png)}
+      {Scene + sound $\rightarrow$ the sounding object is added.}
+\end{minipage}
+
+\textbf{Our contributions in the novelty phase:}
+\begin{itemize}
+  \item Extended the task from 3 to 5 sound classes on a leakage-free split.
+  \item Proposed and tested four bridge improvements (N1--N4) over 3 random seeds each.
+  \item Compared two bridge designs fairly and chose the final model on validation data only.
+\end{itemize}
+
+\sect{Workflow}
+Figure 2 shows our progress from the data to the novelty phase.
+\fig{\linewidth}{85mm}{Figure 2 -- workflow flowchart: data split $\rightarrow$ pilot $\rightarrow$ 5-class bridge $\rightarrow$ evaluation, with the novelty box N1--N4\\(assets/fig2\_workflow.png)}
+    {Overall workflow of the project; the dashed box marks the novelty phase.}
+
+\sect{Methodology}
+Figure 3 shows the full pipeline. A sound clip is first described by \textbf{CLAP} [2], a frozen
+audio model. Our trainable \textbf{bridge} (about 2.5 million parameters) converts this description
+into the same kind of signal that the text ``add a \emph{vacuum cleaner}'' would produce inside
+\textbf{Diffree} [1], a frozen image editor built on Stable Diffusion [4]. Diffree then paints the
+object into the scene and outlines where it was placed.
+\begin{itemize}
+  \item \textbf{Training target:} for each class, the text-encoder [6] output of the matching
+        prompt; the bridge learns to imitate it from audio alone.
+  \item \textbf{Only the bridge is trained}; CLAP and Diffree stay frozen, so training takes
+        minutes on one GPU.
+  \item \textbf{Selected bridge (low-rank):} starts from the average class prompt and adds a small,
+        learned audio-dependent correction.
+\end{itemize}
+\fig{\linewidth}{120mm}{Figure 3 -- full pipeline (top) and bridge network with training objective (bottom)\\(figure3\_architecture.png)}
+    {Full pipeline (top) and the trainable bridge with its training objective (bottom).}
+
+\sect{Dataset Details}
+ESC-50 [3]: 5-second environmental recordings, 40 per class. We split by the official folds
+(train 2--4, validation 1, test 5), so no recording appears in two splits. Only training clips
+are augmented (8 copies each). Random guessing would score 20\%.
+
+\begin{center}
+\small
+\begin{tabular}{llccc}
+\toprule
+\textbf{Sound (ESC-50)} & \textbf{Inserted object} & \textbf{Train (+aug)} & \textbf{Val} & \textbf{Test}\\
+\midrule
+clock\_alarm     & alarm clock       & 24 (216) & 8 & 8\\
+vacuum\_cleaner  & vacuum cleaner    & 24 (216) & 8 & 8\\
+washing\_machine & washing machine   & 24 (216) & 8 & 8\\
+toilet\_flush    & toilet            & 24 (216) & 8 & 8\\
+keyboard\_typing & computer keyboard & 24 (216) & 8 & 8\\
+\midrule
+\textbf{Total}   & 5 classes         & 120 (1080) & 40 & 40\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Dataset characteristics: clips per class and split.}
+\end{center}
+\sect{Conclusion and Future Work}
+\begin{itemize}
+  \item A small bridge lets a frozen audio model drive a frozen image editor: sound in, object inserted.
+  \item The novelty changes scaled the system to 5 classes with \textbf{100\% test accuracy} and a
+        \textbf{3$\times$ smaller prompt gap} than the pilot.
+  \item Next: more classes and real-world recordings, image-quality metrics and a user study,
+        scenes with several sounds at once.
+\end{itemize}
+
+\end{minipage}%
+\hfill\vrule width 3pt\hfill
+\begin{minipage}[t]{0.485\textwidth}
+% ---------------- RIGHT COLUMN ----------------
+\sect{Novelty Assessment}
+\textbf{Setup.} Moving from 3 to 5 classes, we changed both the bridge and how it is trained.
+Every variant uses the same data, split, training schedule and \textbf{3 random seeds}. The final
+checkpoint is chosen on \emph{validation} data only, then tested once.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\bfseries}l X X}
+\toprule
+\textbf{Idea} & \textbf{What we changed} & \textbf{Why}\\
+\midrule
+N1 Hybrid bridge & Output is a soft blend of the real class prompts plus a small audio correction &
+  Keeps the signal close to what Diffree was trained on\\
+N2 Contrastive loss [5] & Also pushes each output \emph{away} from the wrong class prompts &
+  Separates look-alike sounds (vacuum vs.\ washer)\\
+N3 Audio augmentation & 8 copies per clip: random crop, time shift, volume change, background noise &
+  Only 24 training clips per class\\
+N4 Capacity \& regularisation & Larger correction space, input normalisation, dropout, weight decay &
+  More classes, without over-fitting\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{The four novelty ideas. Hybrid bridge = N1--N4; low-rank bridge = N2--N4.}
+\end{center}
+
+\fig{\linewidth}{72mm}{Figure 4 -- 5-class test confusion matrices: selected low-rank bridge, hybrid bridge, CLAP zero-shot\\(assets/fig4\_analysis.png)}
+    {5-class test confusion matrices: selected bridge, hybrid bridge and CLAP zero-shot.}
+
+\textbf{Findings.}
+\begin{itemize}
+  \item The only hard pair is \textbf{vacuum cleaner vs.\ washing machine}: CLAP alone misses 2 of 8
+        washers; the hybrid bridge confuses 1 vacuum in 2 of 3 seeds.
+  \item The \textbf{low-rank bridge (N2--N4) is perfect on the test set for all 3 seeds}.
+  \item The \textbf{hybrid bridge (N1)} gives the closest match to the text prompt on test, but
+        not on validation, so by our validation-only rule we kept the low-rank bridge.
+\end{itemize}
+
+\sect{Results}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method (5 classes, test split)} & \textbf{Accuracy} $\uparrow$ & \textbf{Prompt gap} $\downarrow$ & \textbf{Seeds}\\
+\midrule
+CLAP zero-shot (no training)         & 0.950             & --                & --\\
+Classifier, then text prompt         & 1.000             & --                & --\\
+Hybrid bridge (N1--N4)               & 0.983 $\pm$ 0.012 & 0.015 $\pm$ 0.006 & 3\\
+Low-rank bridge (N2--N4)             & 1.000 $\pm$ 0.000 & 0.041 $\pm$ 0.001 & 3\\
+\textbf{Selected: low-rank, seed 1}  & \textbf{1.000}    & \textbf{0.040}    & --\\
+\midrule
+\emph{Pilot bridge, 3 classes (before)} & \emph{1.000}   & \emph{0.126}      & 1\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Sound-to-object accuracy and prompt gap (how far the bridge output is from
+the true text prompt; 0 = identical).}
+\end{center}
+
+\fig{\linewidth}{70mm}{Figure 5 -- left: 5-class test accuracy bars; right: prompt gap of pilot vs.\ both 5-class bridges\\(assets/fig5\_comparison.png)}
+    {Left: 5-class test accuracy (mean $\pm$ std over 3 seeds). Right: prompt gap, pilot vs.\ 5-class bridges.}
+
+\fig{\linewidth}{125mm}{Figure 6 -- qualitative grid: input scene / text-prompt oracle / bridge (ours, audio) / predicted mask, one row per test sound\\(assets/fig6\_qualitative.png)}
+    {Qualitative results on unseen test sounds: audio-driven edits match the text-prompt edits.}
+
+Each edit takes about 9 seconds and 4.5 GB on a single T4 GPU. Objects inserted from sound are
+placed correctly and are only slightly smaller than those from the typed prompt.
+
+\sect{References}
+{\footnotesize
+[1] L.~Zhao et al. Diffree: Text-guided shape free object inpainting with diffusion model. arXiv:2407.16982, 2024.\par
+[2] Y.~Wu et al. Large-scale contrastive language-audio pretraining with feature fusion and keyword-to-caption augmentation. ICASSP, 2023.\par
+[3] K.~J.~Piczak. ESC: Dataset for environmental sound classification. ACM Multimedia, 2015.\par
+[4] R.~Rombach et al. High-resolution image synthesis with latent diffusion models. CVPR, 2022.\par
+[5] A.~van den Oord, Y.~Li, O.~Vinyals. Representation learning with contrastive predictive coding. arXiv:1807.03748, 2018.\par
+[6] A.~Radford et al. Learning transferable visual models from natural language supervision. ICML, 2021.\par}
+
+\vspace{6pt}
+\begin{minipage}[t]{0.42\linewidth}
+  {\fontsize{28}{34}\selectfont\bfseries Acknowledgments\par}\vspace{6pt}
+  We thank the IE 643 instructor and teaching assistants for their guidance and feedback.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\centering
+  {\fontsize{28}{34}\selectfont\bfseries Github \& Demo Video\par}\vspace{6pt}
+  \begin{minipage}[t]{0.48\linewidth}\centering\textbf{Github Repository}\\[4pt]
+    \imgbox{40mm}{40mm}{GitHub QR\\\scriptsize qr\_github.png}\end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering\textbf{Demo Video Link}\\[4pt]
+    \imgbox{40mm}{40mm}{Demo-video QR}\end{minipage}
+\end{minipage}
+\end{minipage}
+\end{document}

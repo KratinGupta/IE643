@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IE643 Poster — Sound-Guided Object Insertion</title>
+<style>
+  @page { size: 594mm 841mm; margin: 0; }
+  :root { --navy: #1a2f8a; --blue: #1f4fbf; --green: #1e8a3c; --cap: #1f3fd0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 594mm; height: 841mm; overflow: hidden;
+    font-family: "TeX Gyre Pagella", "Palatino Linotype", Palatino, serif;
+    font-size: 16.5pt; line-height: 1.22; color: #111;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  header { position: relative; height: 88mm; padding: 6mm 70mm 0; text-align: center; }
+  header .logo-left { position: absolute; left: 22mm; top: 10mm; height: 66mm; }
+  header .logo-right { position: absolute; right: 14mm; top: 3mm; width: 70mm; text-align: center; }
+  header .logo-right img { width: 50mm; display: block; margin: 0 auto 0; }
+  header .logo-right .t1 { font-size: 24pt; font-weight: bold; }
+  header .logo-right .t2 { font-size: 14pt; font-weight: bold; line-height: 1.2; }
+  .line1 { color: var(--green); font-size: 52pt; font-weight: bold; margin: 2mm 0 0; }
+  .title { color: var(--blue); font-size: 50pt; font-weight: bold; margin: 0; line-height: 1.1; }
+  .team { color: var(--blue); font-size: 30pt; font-weight: bold; margin: 2mm 0 0; }
+  .authors { font-size: 28pt; font-weight: bold; margin: 1mm 0 0; }
+  .emails { font-size: 20pt; margin: 1mm 0 0; }
+  main {
+    position: absolute; top: 89mm; left: 10mm; right: 10mm; bottom: 10mm;
+    border: 5.5mm solid var(--navy); padding: 7mm 9mm;
+    display: grid; grid-template-columns: 1fr 2.2mm 1fr; column-gap: 9mm;
+  }
+  .divider { background: var(--navy); }
+  .col { display: flex; flex-direction: column; min-height: 0; }
+  h2 { font-size: 38pt; font-weight: normal; margin: 3mm 0 1.5mm; line-height: 1.05; }
+  .col > h2:first-child { margin-top: 0; }
+  p { margin: 0 0 2mm; text-align: justify; hyphens: auto; }
+  ul { margin: 0 0 2mm; padding-left: 7mm; }
+  li { margin-bottom: 1mm; text-align: justify; }
+  figure { margin: 1.5mm 0 2mm; text-align: center; }
+  figure img { max-width: 100%; display: block; margin: 0 auto; }
+  figcaption, .tcap { font-size: 15pt; text-align: center; margin-top: 1.5mm; line-height: 1.2; }
+  figcaption b, .tcap b { color: #000; }
+  figcaption span, .tcap span { color: var(--cap); }
+  table { border-collapse: collapse; margin: 1mm auto 0; font-size: 15.5pt; }
+  th, td { padding: 0.2mm 3.5mm; text-align: center; }
+  td:first-child, th:first-child { text-align: left; }
+  thead tr { border-top: 2px solid #000; border-bottom: 1px solid #000; }
+  tbody tr:last-child { border-bottom: 2px solid #000; }
+  tr.ours td { font-weight: bold; }
+  tr.sep td { border-top: 1px solid #000; }
+  .eq { text-align: center; font-size: 17pt; margin: 1.5mm 0 2mm; }
+  .fill { color: #d00000; font-weight: bold; }
+  .small { font-size: 15.5pt; }
+  .refs p { font-size: 13.5pt; text-align: left; line-height: 1.22; margin-bottom: 1.6mm; padding-left: 8mm; text-indent: -8mm; }
+  .qr { display: flex; justify-content: space-around; align-items: flex-start; margin-top: 1mm; }
+  .qr div { text-align: center; font-weight: bold; font-size: 17pt; }
+  .qr img, .qr .ph { width: 36mm; height: 36mm; display: block; margin: 1mm auto 0; }
+  .qr .ph { border: 2px dashed #d00000; color: #d00000; font-size: 14pt; display: flex; align-items: center; justify-content: center; padding: 3mm; }
+  .grow { flex: 1; }
+  .intro { display: flex; gap: 5mm; align-items: center; }
+  .intro ul { flex: 1; }
+  .intro figure { width: 30%; margin: 0; }
+  .endrow { display: flex; gap: 6mm; align-items: flex-start; }
+  .endrow > div:first-child { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo-left" src="assets/iitb_logo.png" alt="IIT Bombay logo">
+  <div class="logo-right">
+    <img src="assets/ie643_logo.png" alt="IE643 logo">
+    <div class="t1">IE 643</div>
+    <div class="t2">Deep Learning-<br>Theory and Practice</div>
+  </div>
+  <div class="line1">IE643 Course Project</div>
+  <div class="title">Sound-Guided Object Insertion into Scene Images</div>
+  <div class="team">Team <span class="fill">[Team Name]</span></div>
+  <div class="authors"><span class="fill">[Member 1]</span> <sup>1</sup> (<span class="fill">[Roll No.]</span>), <span class="fill">[Member 2]</span> <sup>2</sup> (<span class="fill">[Roll No.]</span>)</div>
+  <div class="emails"><span class="fill">[roll1]</span>@iitb.ac.in<sup>1</sup>, <span class="fill">[roll2]</span>@iitb.ac.in<sup>2</sup></div>
+</header>
+
+<main>
+<section class="col">
+  <h2>Abstract</h2>
+  <p>We let a <b>sound</b> decide which object is added to a photo. Given a room image and a short
+  audio clip, e.g. an alarm ringing, our system inserts the matching object (an alarm clock) at a
+  plausible place, with no text prompt. A small trained <b>bridge</b> turns audio features into the
+  “language” understood by a frozen image-editing diffusion model. We grow a 3-class pilot to
+  <b>5 household sounds</b> and test four ideas to improve the bridge; the chosen model gets
+  <b>all 40 held-out test clips right</b> and moves its conditioning much closer to the text
+  prompt (alignment error 0.126 → <b>0.040</b>).</p>
+
+  <h2>Introduction</h2>
+  <div class="intro">
+  <ul>
+    <li><b>Relevance:</b> sound-driven editing for AR/VR, accessibility and smart-home storytelling,
+      where an event is heard but never typed.</li>
+    <li><b>Difficulty:</b> no paired audio–image–edit data; real recordings are noisy; the editor only
+      understands 77×768 CLIP text states; only 40 clips per class.</li>
+    <li><b>Why deep learning:</b> CLAP already aligns audio with text, Diffree inserts shape-free
+      objects realistically; a light learned bridge (≈2.5 M parameters) links the two spaces.</li>
+  </ul>
+  <figure>
+    <img src="figure1_intro.png" alt="Input scene + sound gives an edited scene">
+    <figcaption><b>Figure 1:</b> <span>Scene + sound → the sounding object is added.</span></figcaption>
+  </figure>
+  </div>
+
+  <h2>Workflow</h2>
+  <p>Figure 2 shows our progress from data to the novelty phase.</p>
+  <figure>
+    <img src="assets/fig2_workflow.png" alt="Project workflow" style="width:66%">
+    <figcaption><b>Figure 2:</b> <span>Overall workflow of the project.</span></figcaption>
+  </figure>
+
+  <h2>Methodology</h2>
+  <p>A 10 s, 48 kHz clip is encoded by frozen <b>CLAP</b> [2] into a 512-d vector <i>z</i>. The
+  <b>bridge</b> maps <i>z</i> to a 77×768 conditioning sequence that replaces the CLIP text encoding
+  inside frozen <b>Diffree</b> [1] (Stable Diffusion 1.5 [4] + object-mask head), which then edits the
+  scene and predicts the object mask. Low-rank bridge (selected):</p>
+  <div class="eq"><i>S</i>(<i>z</i>) = <i>μ</i> + <i>P</i>·<i>C</i>(<i>z</i>),&nbsp;&nbsp;
+    <i>C</i> = MLP(LN(<i>z</i>/‖<i>z</i>‖)) ∈ ℝ<sup>12×768</sup>,&nbsp;&nbsp; <i>P</i> ∈ ℝ<sup>77×12</sup></div>
+  <p><i>μ</i>: mean class-prompt encoding; <i>P</i>: PCA-initialised basis; target <i>T<sub>y</sub></i>: CLIP [6] encoding of “add a &lt;object&gt;”.</p>
+  <div class="eq"><i>L</i> = ‖<i>S</i> − <i>T<sub>y</sub></i>‖²/σ²
+    + 0.5·CE(−<i>d</i>(<i>S</i>, <i>T</i>)/τ, <i>y</i>) + CE(<i>f</i>(<i>z</i>), <i>y</i>)</div>
+  <figure>
+    <img src="figure3_architecture.png" alt="Full pipeline and bridge architecture" style="width:84%">
+    <figcaption><b>Figure 3:</b> <span>Full pipeline (top) and the trainable bridge with its training objective (bottom).</span></figcaption>
+  </figure>
+
+  <h2>Dataset Details</h2>
+  <p class="small">ESC-50 [3]: 5 s environmental clips (44.1 kHz), 40 per class. Split by official fold
+  (train 2–4, val 1, test 5), so no recording is shared across splits; only train clips are augmented
+  (×8). Chance accuracy is 20%.</p>
+  <table>
+    <thead><tr><th>Sound (ESC-50)</th><th>Inserted object</th><th>Train (+aug)</th><th>Val</th><th>Test</th></tr></thead>
+    <tbody>
+      <tr><td>clock_alarm</td><td>alarm clock</td><td>24 (216)</td><td>8</td><td>8</td></tr>
+      <tr><td>vacuum_cleaner</td><td>vacuum cleaner</td><td>24 (216)</td><td>8</td><td>8</td></tr>
+      <tr><td>washing_machine</td><td>washing machine</td><td>24 (216)</td><td>8</td><td>8</td></tr>
+      <tr><td>toilet_flush</td><td>toilet</td><td>24 (216)</td><td>8</td><td>8</td></tr>
+      <tr><td>keyboard_typing</td><td>computer keyboard</td><td>24 (216)</td><td>8</td><td>8</td></tr>
+      <tr class="sep ours"><td>Total</td><td>5 classes</td><td>120 (1080)</td><td>40</td><td>40</td></tr>
+    </tbody>
+  </table>
+  <div class="tcap"><b>Table 1:</b> <span>Dataset characteristics and clips per class and split.</span></div>
+
+  <h2>Novelty Assessment</h2>
+  <p><b>Setup.</b> Going from 3 to 5 classes, we changed the bridge and its training. Every variant uses
+  the same data, split, optimiser (AdamW, lr 10<sup>−3</sup>, 200 epochs, batch 32) and 3 seeds; the
+  checkpoint is chosen on <b>validation</b> alignment only, then tested once.</p>
+  <ul>
+    <li><b>N1 Hybrid bridge:</b> <i>S</i> = Σ<sub>c</sub> softmax(<i>g</i>(<i>z</i>))<sub>c</sub><i>T<sub>c</sub></i> + <i>P</i>·<i>R</i>(<i>z</i>): a soft mix of real
+      class prompts plus a small audio residual, so outputs stay where Diffree was trained.</li>
+    <li><b>N2 Contrastive term</b> [5]: InfoNCE over distances to all class prompts (τ = 0.1, weight 0.5)
+      pushes classes apart, not only towards their own target.</li>
+    <li><b>N3 Augmentation:</b> 8 copies per train clip (random 60–100% crop, time shift, ±6 dB gain,
+      15–35 dB SNR noise) + 0.1 feature noise.</li>
+    <li><b>N4 Capacity &amp; regularisation:</b> rank 8 → 12, LayerNorm input, dropout 0.1, weight decay 10<sup>−2</sup>.</li>
+  </ul>
+</section>
+
+<div class="divider"></div>
+
+<section class="col">
+  <figure>
+    <img src="assets/fig4_analysis.png" alt="Training curve and confusion matrices">
+    <figcaption><b>Figure 4:</b> <span>Bridge training curve (left) and 5-class test confusion matrices
+      (right): selected bridge, hybrid bridge and CLAP zero-shot.</span></figcaption>
+  </figure>
+  <p><b>Findings.</b> The only hard pair is vacuum vs. washing machine: CLAP zero-shot misses 2 of 8
+  washers, the hybrid bridge 1 vacuum in 2 of 3 seeds; the low-rank bridge is perfect for all seeds.
+  The hybrid (N1) gives the lowest <i>test</i> alignment (0.015) but is worse on <i>validation</i>
+  (0.050 vs 0.048), so, selecting on validation only, we kept <b>low-rank seed 1</b>.</p>
+
+  <h2>Results</h2>
+  <table>
+    <thead><tr><th>Model (test split)</th><th>Classes</th><th>Bal. acc ↑</th><th>Align ↓</th></tr></thead>
+    <tbody>
+      <tr><td>CLAP zero-shot (audio→text)</td><td>3</td><td>0.917</td><td>–</td></tr>
+      <tr><td>Cascade classifier → prompt</td><td>3</td><td>0.958</td><td>–</td></tr>
+      <tr><td>Pilot bridge v1 (rank 8, MSE)</td><td>3</td><td>1.000</td><td>0.126</td></tr>
+      <tr class="sep"><td>CLAP zero-shot</td><td>5</td><td>0.950</td><td>–</td></tr>
+      <tr><td>Cascade classifier</td><td>5</td><td>1.000</td><td>–</td></tr>
+      <tr><td>Hybrid bridge, N1–N4 (3 seeds)</td><td>5</td><td>0.983±0.012</td><td>0.015±0.006</td></tr>
+      <tr><td>Low-rank bridge, N2–N4 (3 seeds)</td><td>5</td><td>1.000±0.000</td><td>0.041±0.001</td></tr>
+      <tr class="ours"><td>Selected: low-rank, seed 1</td><td>5</td><td>1.000</td><td>0.040</td></tr>
+    </tbody>
+  </table>
+  <div class="tcap"><b>Table 2:</b> <span>Audio-to-category accuracy and alignment (normalised MSE to the
+    oracle CLIP prompt; 0 = identical). Oracle = true-label text prompt.</span></div>
+  <figure>
+    <img src="assets/fig5_comparison.png" alt="Accuracy and alignment comparison" style="width:66%">
+    <figcaption><b>Figure 5:</b> <span>Left: 5-class test accuracy (mean±std over 3 seeds). Right: alignment of the pilot vs. both 5-class bridges.</span></figcaption>
+  </figure>
+  <figure>
+    <img src="assets/fig6_qualitative.png" alt="Qualitative results" style="width:70%">
+    <figcaption><b>Figure 6:</b> <span>Qualitative results on held-out test sounds (256 px, 30 steps, seed 0).
+      Bridge edits (green) match the text-prompt oracle; the cyan overlay is the predicted object mask.</span></figcaption>
+  </figure>
+  <p class="small">Each edit takes ≈9.1 s and 4.5 GB on a T4 GPU. Masks cover 2.4–2.8% of the image
+  (oracle 2.7–4.0%), so audio-driven objects are slightly smaller but correctly placed.</p>
+
+  <h2>Conclusion and Future Work</h2>
+  <ul>
+    <li>A ≈2.5 M-parameter bridge lets frozen CLAP drive frozen Diffree: sound in, object inserted.</li>
+    <li>Extending to 5 classes with N2–N4 kept 100% test accuracy and cut alignment error to 0.040.</li>
+    <li>Next: more classes and real recordings, insertion-quality metrics (CLIP score, user study), multi-sound scenes.</li>
+  </ul>
+
+  <h2>References</h2>
+  <div class="refs">
+    <p>[1] Lirui Zhao, Tianshuo Yang, Wenqi Shao, Yuxin Zhang, Yu Qiao, Ping Luo, Kaipeng Zhang and Rongrong Ji. Diffree: Text-guided shape free object inpainting with diffusion model, arXiv, 2024. https://arxiv.org/abs/2407.16982</p>
+    <p>[2] Yusong Wu, Ke Chen, Tianyu Zhang, Yuchen Hui, Taylor Berg-Kirkpatrick and Shlomo Dubnov. Large-scale contrastive language-audio pretraining with feature fusion and keyword-to-caption augmentation, ICASSP, 2023. https://arxiv.org/abs/2211.06687</p>
+    <p>[3] Karol J. Piczak. ESC: Dataset for environmental sound classification, ACM Multimedia, 2015. https://doi.org/10.1145/2733373.2806390</p>
+    <p>[4] Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser and Björn Ommer. High-resolution image synthesis with latent diffusion models, CVPR, 2022. https://arxiv.org/abs/2112.10752</p>
+    <p>[5] Aaron van den Oord, Yazhe Li and Oriol Vinyals. Representation learning with contrastive predictive coding, arXiv, 2018. https://arxiv.org/abs/1807.03748</p>
+    <p>[6] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger and Ilya Sutskever. Learning transferable visual models from natural language supervision, ICML, 2021. https://arxiv.org/abs/2103.00020</p>
+  </div>
+
+  <div class="endrow">
+    <div>
+      <h2>Acknowledgments</h2>
+      <p>We thank the IE 643 instructor and teaching assistants for their guidance and feedback.</p>
+    </div>
+    <div>
+      <h2>Github &amp; Demo Video</h2>
+      <div class="qr">
+        <div>Github Repository<img src="assets/qr_github.png" alt="GitHub QR"></div>
+        <div>Demo Video Link<span class="ph">Add demo-video QR here</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

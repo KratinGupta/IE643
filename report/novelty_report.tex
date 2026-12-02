@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,top=1.5cm,bottom=1.4cm,left=1.7cm,right=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{booktabs,enumitem,xcolor}
+\usepackage[hidelinks]{hyperref}\urlstyle{same}
+\usepackage{titlesec}\titlespacing*{\section}{0pt}{8pt}{3pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries IE643 Course Project: Novelty Assessment Report}\\[4pt]
+{\large Sound-Guided Object Insertion into Scene Images}\\[3pt]
+Team [Team Name] \quad|\quad [Member 1] ([Roll No.]), [Member 2] ([Roll No.])
+\end{center}
+
+\section*{Where we started}
+Our system takes a photo of a room and a short sound clip and adds the object making that sound.
+For example, an alarm clip puts an alarm clock on the table. Nobody types a prompt. Two big
+pretrained models do the heavy lifting and stay frozen: CLAP~[2] listens to the clip, and
+Diffree~[1] (built on Stable Diffusion~[4]) edits the image. Between them sits the only part we
+train, a small \textbf{bridge} network. It takes CLAP's description of the sound and turns it into
+the signal Diffree would normally get from the text ``add a vacuum cleaner''.
+
+By the end of the intensive phase we had a pilot that worked on \textbf{3 sound classes}. It used a
+simple bridge trained with a single loss, which only pulls the output towards the correct text
+prompt. It got every test clip right, but its outputs were still a fair distance from the real
+prompts (prompt gap 0.126, where 0 would be a perfect copy). Three classes is also a fairly easy
+task, so for the novelty phase we set ourselves a harder one: go to \textbf{5 classes}, including
+two sounds that even we struggle to tell apart, and see whether a few targeted changes could
+keep accuracy up while closing that gap.
+\section*{The setup we kept fixed}
+To keep the comparison fair, everything outside the bridge stayed the same across runs.
+\begin{itemize}
+  \item \textbf{Data:} ESC-50~[3], five household classes (clock alarm, keyboard typing, toilet flush,
+        vacuum cleaner, washing machine), 40 clips each. We split on the official folds (train
+        2--4, val 1, test 5), so no recording appears in two splits. That gives 24/8/8 clips per
+        class.
+  \item \textbf{Training:} AdamW, learning rate $10^{-3}$, 200 epochs, batch size 32.
+  \item \textbf{Seeds:} every variant was trained with 3 random seeds, and we report mean and
+        spread rather than our luckiest run.
+  \item \textbf{Model selection:} the final checkpoint is picked on the \emph{validation}
+        prompt gap only. We looked at the test set once, at the end.
+\end{itemize}
+
+\section*{What we tried}
+\textbf{N1: Hybrid bridge.} The pilot bridge builds its output from scratch around an average
+prompt. We worried that with more classes it would drift into odd regions that Diffree never saw
+in training. The hybrid bridge first guesses which class the sound belongs to, and turns that
+guess into a soft blend of the 5 real class prompts. These prompts were encoded once before
+training and stored, so no text is typed at run time. It then adds a small learned correction on
+top. The idea is that the output always stays close to something Diffree recognises.
+
+\textbf{N2: Contrastive loss.} The pilot's loss only says ``get closer to the right prompt''. It
+doesn't care if the output ends up halfway between two classes. We added an InfoNCE-style term~[5]
+that also pushes the output \emph{away} from the four wrong prompts (temperature 0.1, weight 0.5).
+We had vacuum cleaner and washing machine in mind here, since they are both long, droning machine
+hums.
+
+\textbf{N3: Audio augmentation.} With only 24 training clips per class, overfitting was a real
+risk. We made 8 altered copies of each training clip: random crops (60--100\% of the clip), time
+shifts, $\pm$6\,dB volume changes and background noise at 15--35\,dB SNR. We also added a little
+noise to the CLAP features. Validation and test clips were never augmented.
+
+\textbf{N4: More capacity, more regularisation.} We gave the bridge's correction more room (rank
+8 to 12) for the extra classes. To stop it memorising, we also added LayerNorm on the input,
+dropout 0.1 and weight decay $10^{-2}$.
+
+We trained two bridges: the \textbf{hybrid bridge} with all four ideas (N1--N4), and the
+\textbf{low-rank bridge}, which keeps the pilot's design but gets N2--N4. To be honest about the
+limits: we did not switch N2, N3 and N4 on one at a time. Colab time was tight, so the comparison
+we can actually make is between the two architectures. We cannot say how much each training
+change contributed on its own.
+
+\section*{What happened}
+\begin{table}[!h]\vspace{-4pt}
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method (5 classes)} & \textbf{Test accuracy} & \textbf{Test prompt gap} & \textbf{Val prompt gap}\\
+\midrule
+CLAP zero-shot (no training)          & 0.950             & --                  & --\\
+Sound classifier, then text prompt    & 1.000             & --                  & --\\
+Hybrid bridge, N1--N4 (3 seeds)       & 0.983 $\pm$ 0.012 & \textbf{0.015} $\pm$ 0.006 & 0.050 $\pm$ 0.001\\
+Low-rank bridge, N2--N4 (3 seeds)     & \textbf{1.000} $\pm$ 0.000 & 0.041 $\pm$ 0.001 & \textbf{0.048} $\pm$ 0.002\\
+\midrule
+\emph{Pilot bridge, 3 classes (before)} & \emph{1.000}  & \emph{0.126}        & --\\
+\bottomrule
+\end{tabular}
+\caption{Results on 40 unseen test clips (8 per class). Prompt gap is the normalised squared
+distance between the bridge output and the true class's text prompt; lower is better.}
+\end{table}
+
+\vspace{-6pt}
+\textbf{Accuracy held up.} The low-rank bridge classified all 40 test clips correctly for all three
+seeds. The hybrid got one vacuum wrong in two of the three seeds, calling it a washing machine.
+Plain CLAP with no training missed 2 of the 8 washing machines. Every single mistake, from every
+method, was between those two classes. That was exactly the pair we had worried about.
+
+\textbf{The prompt gap shrank a lot.} Both 5-class bridges end up much closer to the real prompts
+than the pilot did (0.041 and 0.015 vs 0.126), even though the task is harder. One caveat: the
+pilot number is on 3 classes, so it isn't a perfect like-for-like comparison. It's still a large
+drop. Per class, the gap is near zero for the easy sounds; almost all of it comes from vacuum/washer clips.
+
+\textbf{The awkward part: hybrid vs.\ low-rank.} On the test set the hybrid bridge (N1) gave clearly
+the best prompt gap, about 2.7 times smaller. On the validation set it was slightly \emph{worse}
+(0.050 vs 0.048). We had committed to choosing on validation only, so we shipped the low-rank
+bridge (seed 1: test accuracy 1.000, prompt gap 0.040). Switching after seeing the test numbers would
+have made the reported result meaningless. The honest
+reading is that N1 looks promising, and with only 8 validation clips per class we can't yet tell
+whether its test advantage is real or noise.
+
+\textbf{The edits.} We ran the selected bridge through Diffree on held-out scenes and compared
+each edit with the one made from the typed prompt. The objects come out in sensible places and
+look like what the typed prompt produces. Masks from sound are slightly smaller than those from
+the text prompt (in the pilot run, 2.4--2.8\% of the image vs 2.7--4.0\%). One edit takes about
+9 seconds and 4.5\,GB on a free Colab T4. A small Gradio demo lets you try it with your own scene and sound.
+
+\section*{What we take away}
+\begin{itemize}
+  \item Going from 3 to 5 classes did not cost us any accuracy, and the bridge's outputs got much
+        closer to real prompts. The contrastive loss and the augmentation were the main levers
+        aimed at that, though we haven't separated their effects. The hybrid design (N1)
+        deserves a second look with a bigger validation set.
+  \item The vacuum/washing-machine pair is the real bottleneck. Any future version should be judged
+        mainly on that pair, not on overall accuracy.
+  \item Next steps: one-at-a-time ablations of N2--N4, more classes and real recordings, and
+        measuring how good the edited image looks (CLIP score or a small user study), not just
+        whether the right object was chosen.
+\end{itemize}
+
+\section*{References}
+{\footnotesize
+[1] Lirui Zhao, Tianshuo Yang, Wenqi Shao, Yuxin Zhang, Yu Qiao, Ping Luo, Kaipeng Zhang and Rongrong Ji. Diffree: Text-guided shape free object inpainting with diffusion model, arXiv, 2024. \url{https://arxiv.org/abs/2407.16982}\par
+[2] Yusong Wu, Ke Chen, Tianyu Zhang, Yuchen Hui, Taylor Berg-Kirkpatrick and Shlomo Dubnov. Large-scale contrastive language-audio pretraining with feature fusion and keyword-to-caption augmentation, ICASSP, 2023. \url{https://arxiv.org/abs/2211.06687}\par
+[3] Karol J. Piczak. ESC: Dataset for environmental sound classification, ACM Multimedia, 2015. \url{https://doi.org/10.1145/2733373.2806390}\par
+[4] Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser and Björn Ommer. High-resolution image synthesis with latent diffusion models, CVPR, 2022. \url{https://arxiv.org/abs/2112.10752}\par
+[5] Aaron van den Oord, Yazhe Li and Oriol Vinyals. Representation learning with contrastive predictive coding, arXiv, 2018. \url{https://arxiv.org/abs/1807.03748}\par}
+\end{document}
